@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tap Points</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://store.mlgdf.com/sdk.js" data-zone="YOUR_ZONE_ID" data-sdk="show_YOUR_ZONE_ID"></script>
+<style>
+  body { font-family: sans-serif; text-align: center; background: #101820; color: #fff; margin: 0; padding: 24px; }
+  #points { font-size: 48px; margin: 24px 0; }
+  #tap { width: 180px; height: 180px; border-radius: 50%; border: none; font-size: 22px; background: #f5b700; color: #000; }
+  #tap:active { transform: scale(0.95); }
+  .btn { margin-top: 20px; padding: 12px 20px; border: none; border-radius: 8px; font-size: 16px; }
+  #msg { margin-top: 16px; min-height: 24px; }
+</style>
+</head>
+<body>
+  <h2 id="hello">স্বাগতম</h2>
+  <div id="points">0</div>
+  <button id="tap">ট্যাপ করো</button><br>
+  <button class="btn" id="bonus">ডেইলি বোনাস</button>
+  <div id="msg"></div>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+
+const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+if (user) document.getElementById('hello').innerText = 'স্বাগতম, ' + user.first_name;
+
+let points = parseInt(localStorage.getItem('points') || '0');
+let pending = 0;
+const pointsEl = document.getElementById('points');
+const msgEl = document.getElementById('msg');
+pointsEl.innerText = points;
+
+function save() { localStorage.setItem('points', points); pointsEl.innerText = points; }
+
+document.getElementById('tap').onclick = function () {
+  pending++;
+  if (pending >= 20) {
+    showAd(function () { points += pending; pending = 0; save(); msgEl.innerText = 'পয়েন্ট যোগ হয়েছে!'; });
+  } else {
+    msgEl.innerText = pending + '/20 ট্যাপ';
+  }
+};
+
+document.getElementById('bonus').onclick = function () {
+  const today = new Date().toDateString();
+  if (localStorage.getItem('bonusDay') === today) { msgEl.innerText = 'আজকের বোনাস নেওয়া হয়ে গেছে'; return; }
+  showAd(function () { points += 100; localStorage.setItem('bonusDay', today); save(); msgEl.innerText = '১০০ পয়েন্ট বোনাস!'; });
+};
+
+function showAd(onDone) {
+  const fn = window['show_YOUR_ZONE_ID'];
+  if (typeof fn === 'function') {
+    fn().then(onDone).catch(function () { msgEl.innerText = 'বিজ্ঞাপন লোড হয়নি, আবার চেষ্টা করো'; });
+  } else {
+    onDone();
+  }
+}
+</script>
+</body>
+</html>
