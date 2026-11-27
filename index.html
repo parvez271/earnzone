@@ -40,10 +40,10 @@ function save() { localStorage.setItem('points', points); pointsEl.innerText = p
 
 document.getElementById('tap').onclick = function () {
   pending++;
-  if (pending >= 20) {
+  if (pending >= 50) {
     showAd(function () { points += pending; pending = 0; save(); msgEl.innerText = 'পয়েন্ট যোগ হয়েছে!'; });
   } else {
-    msgEl.innerText = pending + '/20 ট্যাপ';
+    msgEl.innerText = pending + '/50 ট্যাপ';
   }
 };
 
@@ -54,9 +54,15 @@ document.getElementById('bonus').onclick = function () {
 };
 
 function showAd(onDone) {
+  const today = new Date().toDateString();
+  if (localStorage.getItem('adDay') !== today) { localStorage.setItem('adDay', today); localStorage.setItem('adCount', '0'); }
+  const count = parseInt(localStorage.getItem('adCount') || '0');
+  if (count >= 30) { msgEl.innerText = 'আজকের বিজ্ঞাপনের সীমা শেষ, কাল আবার এসো'; return; }
+  const wait = 30000 - (Date.now() - parseInt(localStorage.getItem('lastAd') || '0'));
+  if (wait > 0) { msgEl.innerText = Math.ceil(wait / 1000) + ' সেকেন্ড পর আবার চেষ্টা করো'; return; }
   const fn = window['show_12364799'];
   if (typeof fn === 'function') {
-    fn().then(onDone).catch(function () { msgEl.innerText = 'বিজ্ঞাপন লোড হয়নি, আবার চেষ্টা করো'; });
+    fn().then(function () { localStorage.setItem('lastAd', String(Date.now())); localStorage.setItem('adCount', String(count + 1)); onDone(); }).catch(function () { msgEl.innerText = 'বিজ্ঞাপন লোড হয়নি, আবার চেষ্টা করো'; });
   } else {
     msgEl.innerText = 'বিজ্ঞাপন পাওয়া যায়নি, আবার চেষ্টা করো';
   }
