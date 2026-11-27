@@ -58,7 +58,7 @@ function showAd(onDone) {
   if (localStorage.getItem('adDay') !== today) { localStorage.setItem('adDay', today); localStorage.setItem('adCount', '0'); }
   const count = parseInt(localStorage.getItem('adCount') || '0');
   if (count >= 30) { msgEl.innerText = 'আজকের বিজ্ঞাপনের সীমা শেষ, কাল আবার এসো'; return; }
-  const wait = 30000 - (Date.now() - parseInt(localStorage.getItem('lastAd') || '0'));
+  const wait = 15000 - (Date.now() - parseInt(localStorage.getItem('lastAd') || '0'));
   if (wait > 0) { msgEl.innerText = Math.ceil(wait / 1000) + ' সেকেন্ড পর আবার চেষ্টা করো'; return; }
   const fn = window['show_12364799'];
   if (typeof fn === 'function') {
